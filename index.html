@@ -27,7 +27,20 @@
 @media print{.doc-print-page{height:var(--doc-print-height,270mm)}.doc-print-photos{grid-template-columns:repeat(var(--photo-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--photo-rows,2),minmax(0,1fr))}.doc-print-photo .doc-print-media{flex:1;min-height:0;min-width:0;display:grid;place-items:center;width:100%;container-type:size}.doc-print-photo .doc-print-media img{display:block;flex:none;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.doc-print-photo .doc-print-media.portrait img{width:min(100cqw,70.7cqh);height:min(100cqh,141.4cqw)}.doc-print-photo .doc-print-media:is(.landscape,.auto){position:relative;display:block;flex:1 1 0;container-type:normal}.doc-print-photo .doc-print-media:is(.landscape,.auto) img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}}
 .brand-mark{overflow:hidden;flex:none}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}.brand-copy{min-width:0;overflow-wrap:anywhere}.brand-copy small{display:block}.branding-panel{display:flex;align-items:center;gap:12px;min-width:0}.branding-panel img,.brand-preview img{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:9px;background:#f7f5ef}.brand-preview{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:4px 0 8px}.brand-preview-text{overflow-wrap:anywhere;min-width:0}.branding-image-field{min-width:0}.branding-image-field input{max-width:100%}.branding-image-field .actions{margin-top:6px}.brand-print-logo{width:13mm;height:13mm;object-fit:contain;float:right;margin:0 0 1mm 3mm}
 </style>
-</head>
+<style id="skyops-exit-template-v1">
+#gaMobileExitDialog{position:fixed!important;inset:0!important;margin:auto!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;}
+#gaMobileExitDialog{box-sizing:border-box!important;width:min(420px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;padding:20px!important;background:#fff!important;color:#171717!important;border:1px solid #ecebe8!important;border-radius:16px!important;box-shadow:0 16px 48px #0003!important;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;text-align:left!important}
+#gaMobileExitDialog h2{font:700 21px/1.25 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;margin:0 0 14px!important;color:#151515!important}
+#gaMobileExitDialog p{font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;margin:0 0 18px!important;color:#777!important}
+#gaMobileExitDialog .skyops-exit-actions{display:flex!important;justify-content:flex-end!important;align-items:stretch!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
+#gaMobileExitDialog .skyops-exit-actions button{box-sizing:border-box!important;width:auto!important;min-height:44px!important;padding:10px 13px!important;border-radius:10px!important;font:700 14px/1.25 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;cursor:pointer!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;color:#171717!important}
+#gaMobileExitDialog .skyops-exit-stay{background:#fff!important;border:1px solid #ddd!important}
+#gaMobileExitDialog .skyops-exit-go{background:#e4c77f!important;border:1px solid #e4c77f!important}
+#gaMobileExitDialog .skyops-exit-actions button:focus-visible{outline:2px solid #b08a40!important;outline-offset:2px!important}
+#gaMobileExitDialog::backdrop{background:#0005!important}
+@media(max-width:350px){#gaMobileExitDialog .skyops-exit-actions button{flex:1 1 auto!important}}
+@media print{#gaMobileExitDialog{display:none!important}}
+</style></head>
 <body>
 <section id="login" style="min-height:100vh;display:grid;place-items:center;padding:20px;background:#171715"><div style="width:min(100%,420px);background:#fff;padding:28px;border-radius:17px"><div class="person"><div class="mark brand-mark" style="background:#171715" data-brand-logo>GA</div><div class="brand-copy"><strong data-brand-company>GLOBAL AVIATION</strong><small data-brand-app>CREW DOCUMENT</small></div></div><h1>Sign in</h1><p id="sessionMessage">Memverifikasi sesi Crew Room…</p><form id="loginForm" style="display:grid;gap:12px"><label>Email Crew Room / superadmin<input id="loginEmail" autocomplete="username" required></label><label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label><button type="submit" class="primary">Sign in</button></form><div class="toolbar"><a href="../Crew-Room/">Back to Crew Room</a><button id="retryAuth">Retry session</button></div></div></section><div class="app hidden">
 <aside class="sidebar"><div class="brand"><div class="mark brand-mark" data-brand-logo>GA</div><div class="brand-copy"><strong data-brand-company>GLOBAL AVIATION</strong><small data-brand-app>CREW DOCUMENT</small></div></div>
@@ -211,6 +224,7 @@ async function saveConfig(types,days,expected=settingsRev){if(!isSuper())throw E
 async function perform(fn){if(busy)return false;busy=true;try{await fn();return true}catch(e){console.error(e);notify('Gagal: '+(e.message||e.code||'database error'));return false}finally{busy=false;if(!modal.open&&pendingRefresh){pendingRefresh=false;render()}}}
 
 
+window.gaBackToParent=()=>{if(busy){notify('Please wait until the current operation finishes.');return true}if(modal.open){closeModal();return true}if(current){navigate('crew');return true}if(active!=='dashboard'){navigate('dashboard');return true}return false;};
 window.gaBeforeMobileExit=()=>{if(busy){notify('Please wait until the current operation finishes.');return false;}return true;};
 </script>
 
@@ -235,16 +249,16 @@ window.gaBeforeMobileExit=()=>{if(busy){notify('Please wait until the current op
  }
  function show(){
    if(leaving||prompt?.open)return;
+   if(typeof window.gaBackToParent==='function'&&window.gaBackToParent())return;
    if(!prompt){
      prompt=document.createElement('dialog');prompt.id='gaMobileExitDialog';prompt.setAttribute('aria-labelledby','gaMobileExitTitle');prompt.setAttribute('aria-describedby','gaMobileExitText');
-     prompt.style.cssText='position:fixed;inset:0;margin:auto;padding:22px;border:1px solid #b79a60;border-radius:16px;width:min(390px,calc(100vw - 32px));max-width:calc(100vw - 32px);background:#fff;color:#202126;font:14px/1.5 system-ui;box-shadow:0 15px 65px #0005;z-index:2147483647';
-     prompt.innerHTML='<h2 id="gaMobileExitTitle" style="font:700 20px system-ui;margin:0 0 10px">Keluar dari aplikasi?</h2><p id="gaMobileExitText" style="margin:0 0 20px">Perubahan yang belum disimpan dapat hilang. Sesi login tetap aktif.</p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" data-stay style="padding:11px 16px;border:1px solid #ccc;border-radius:9px;background:#fff;color:#222;font:600 14px system-ui">Tetap di sini</button><button type="button" data-exit style="padding:11px 16px;border:1px solid #b79a60;border-radius:9px;background:#d7b779;color:#222;font:700 14px system-ui">Keluar</button></div>';
+     prompt.innerHTML="<h2 id=\"gaMobileExitTitle\">Leave Crew Document?</h2><p id=\"gaMobileExitText\">Return to Crew Room? Your account will remain signed in.</p><div class=\"skyops-exit-actions\"><button class=\"skyops-exit-stay\" type=\"button\" id=\"gaMobileExitStay\" data-stay autofocus>Stay here</button><button class=\"skyops-exit-go\" type=\"button\" id=\"gaMobileExitGo\" data-exit>Return to Crew Room</button></div>";
      const style=document.createElement('style');style.textContent='#gaMobileExitDialog::backdrop{background:#101820a8}@media print{#gaMobileExitDialog{display:none!important}}';document.head.append(style);document.body.append(prompt);
      prompt.querySelector('[data-stay]').onclick=hide;prompt.querySelector('[data-exit]').onclick=exit;prompt.addEventListener('cancel',e=>{e.preventDefault();hide()});
    }
    previousFocus=document.activeElement;
    if(typeof prompt.showModal==='function'){try{prompt.showModal();prompt.querySelector('[data-stay]').focus();return;}catch(e){}}
-   if(confirm('Keluar dari aplikasi? Perubahan yang belum disimpan dapat hilang.'))exit();
+   if(confirm("Leave Crew Document? Return to Crew Room? Your account will remain signed in."))exit();
  }
  function activate(e){if(active||!e.isTrusted)return;active=true;arm(true);}
  arm(!!navigator.userActivation?.hasBeenActive);
