@@ -1,0 +1,10 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const s=fs.readFileSync(__dirname+'/../index.html','utf8'),helper=s.slice(s.indexOf('let crewRenderFrame=null;'),s.indexOf('function stopData(){cancelCrewRender()'));
+function h(){let i=0,renders=0;const callbacks=new Map();const ctx={account:{uid:'test'},modal:{open:false},busy:false,pendingRefresh:false,render:()=>renders++,requestAnimationFrame:fn=>{callbacks.set(++i,fn);return i},cancelAnimationFrame:id=>callbacks.delete(id)};vm.createContext(ctx);vm.runInContext(helper,ctx);return {ctx,callbacks,renders:()=>renders,flush:()=>{const fs=[...callbacks.values()];callbacks.clear();fs.forEach(f=>f())}}}
+test('100 ordinary snapshots produce just 1 DOM render per animation frame',()=>{const x=h();for(let i=0;i<100;i++)x.ctx.scheduleCrewRender();assert.equal(x.callbacks.size,1);x.flush();assert.equal(x.renders(),1)});
+test('directory / access updates render immediately and cancel old frame',()=>{const x=h();x.ctx.scheduleCrewRender();x.ctx.scheduleCrewRender(true);assert.equal(x.renders(),1);x.flush();assert.equal(x.renders(),1)});
+test('modal or busy form not disturbed',()=>{const x=h();x.ctx.modal.open=true;x.ctx.scheduleCrewRender();assert.equal(x.callbacks.size,0);assert.equal(x.ctx.pendingRefresh,true)});
+test('modal opened before render also defers',()=>{const x=h();x.ctx.scheduleCrewRender();x.ctx.modal.open=true;x.flush();assert.equal(x.renders(),0);assert.equal(x.ctx.pendingRefresh,true)});
+test('signed out account never rendered',()=>{const x=h();x.ctx.scheduleCrewRender();x.ctx.account=null;x.flush();assert.equal(x.renders(),0)});
+test('session teardown cancels frame',()=>{const x=h();x.ctx.scheduleCrewRender();x.ctx.cancelCrewRender();x.flush();assert.equal(x.renders(),0)});
+test('directory deletion path stays immediate and stopData clears pending render',()=>{assert.match(s,/subscribeCrew\(id\);rebuild\(true\)/);assert.match(s,/function stopData\(\)\{cancelCrewRender\(\)/)});
